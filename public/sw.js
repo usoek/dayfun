@@ -4,6 +4,8 @@ const VERSION = "little-day-v2-dev";
 const PRECACHE = /* BUILD_PRECACHE */ ["./", "manifest.webmanifest"];
 const SHELL = new URL("./", self.location).href;
 const SCOPE = new URL("./", self.location).pathname;
+// 同一站点下的其他应用，有自己的资源和 Service Worker，不交给这里的应用壳处理（否则导航会被替换成首页）
+const OTHER_APPS = ["senselab", "summer-palace-guide", "forbidden-city-guide"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -49,12 +51,7 @@ self.addEventListener("notificationclick", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  // senselab（体感实验室）和颐和园导览是同一站点下的其他应用，有自己的资源和 Service Worker，
-  // 不交给这里的应用壳处理（否则导航会被替换成首页）
-  if (
-    url.pathname.startsWith(`${SCOPE}senselab/`) ||
-    url.pathname.startsWith(`${SCOPE}summer-palace-guide/`)
-  )
+  if (OTHER_APPS.some((app) => url.pathname.startsWith(`${SCOPE}${app}/`)))
     return;
   if (
     request.method !== "GET" ||

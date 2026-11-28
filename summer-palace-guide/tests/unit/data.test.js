@@ -8,6 +8,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
 const { zones, spots } = read("data/spots.json");
 const { routes } = read("data/routes.json");
 const map = read("data/map.json");
+const site = read("data/site.json");
 const byId = new Map(spots.map((s) => [s.id, s]));
 const BBOX = { s: 39.9775, w: 116.2525, n: 40.0035, e: 116.2795 };
 const OK_LICENSE = /^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)/i;
@@ -89,7 +90,7 @@ test("Service Worker：预缓存覆盖所有页面用到的文件，版本与内
   assert.equal(onDisk, sw, "sw.js 已过期，请运行 npm run build");
   for (const f of list) if (f !== "./") assert.ok(existsSync(new URL(f, root)), `预缓存了不存在的文件 ${f}`);
   const set = new Set(list);
-  for (const f of ["index.html", "manifest.webmanifest", "css/app.css", "vendor/leaflet/leaflet.js", "data/map.json", "data/spots.json", "data/routes.json", "icons/icon-192.png", "icons/icon-512.png"]) {
+  for (const f of ["index.html", "manifest.webmanifest", "css/app.css", "vendor/leaflet/leaflet.js", "data/map.json", "data/spots.json", "data/routes.json", "data/site.json", "icons/icon-192.png", "icons/icon-512.png"]) {
     assert.ok(set.has(f), `预缓存缺少 ${f}`);
   }
   for (const f of readdirSync(new URL("js/", root))) assert.ok(set.has(`js/${f}`), `预缓存缺少 js/${f}`);
@@ -98,9 +99,32 @@ test("Service Worker：预缓存覆盖所有页面用到的文件，版本与内
   assert.ok(size < 8_000_000, `预缓存 ${(size / 1e6).toFixed(1)} MB 太大`);
 });
 
-test("manifest：图标文件存在，类型正确", () => {
+test("站点配置：入口是存在的门，每个入口都有线路，地图参数合理", () => {
+  assert.ok(site.id && site.name && site.title);
+  assert.match(site.id, /^[a-z-]+$/, "id 会用在缓存名和存储键里");
+  for (const k of ["enter", "inside", "outside"]) assert.ok(site.words[k], `words.${k}`);
+  assert.ok(site.entrances.length >= 2);
+  for (const e of site.entrances) {
+    const s = byId.get(e.spot);
+    assert.ok(s, `入口 ${e.name} 引用了不存在的景点 ${e.spot}`);
+    assert.equal(s.zone, "gate");
+    assert.ok(routes.some((r) => r.entrance === e.name), `入口 ${e.name} 没有线路`);
+  }
+  for (const r of routes) assert.ok(site.entrances.some((e) => e.name === r.entrance), `${r.id} 的入口不在站点配置里`);
+  const [[s0, w0], [n0, e0]] = site.bounds;
+  assert.ok(s0 < n0 && w0 < e0);
+  assert.ok(site.labelZooms[0] < site.labelZooms[1]);
+  for (const a of site.areaLabels) assert.ok(a.at[0] > s0 - 0.01 && a.at[0] < n0 + 0.01, a.t);
+});
+
+test("manifest：图标文件存在，类型正确，全屏显示", () => {
   const m = read("manifest.webmanifest");
-  assert.equal(m.display, "standalone");
+  assert.equal(m.display, "fullscreen");
+  assert.deepEqual(m.display_override, ["fullscreen", "standalone"]); // 不支持全屏的平台退回独立窗口
+  const html = readFileSync(new URL("index.html", root), "utf8");
+  assert.match(html, /apple-mobile-web-app-status-bar-style" content="black-translucent"/);
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, new RegExp(`data-site="${site.id}"`));
   assert.ok(m.icons.some((i) => i.purpose === "maskable"));
   for (const i of m.icons) assert.ok(existsSync(new URL(i.src, root)), i.src);
 });

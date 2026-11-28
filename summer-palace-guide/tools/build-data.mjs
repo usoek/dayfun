@@ -97,7 +97,7 @@ for (const s of SPOTS) {
   }
   const img = images[s.id];
   spots.push({
-    id: s.id, name: s.name, zone: s.zone, emoji: s.emoji, classic: !!s.classic, approx: !!s.approx,
+    id: s.id, name: s.name, zone: s.zone, emoji: s.emoji, classic: !!s.classic, approx: !!s.approx, ...(s.exitOnly ? { exitOnly: true } : {}),
     radius: s.radius, at, summary: s.summary, narration: s.narration, facts: s.facts || [], tip: s.tip || "",
     img: img ? `img/spots/${s.id}.jpg` : null,
     thumb: img ? `img/spots/${s.id}-s.jpg` : null,

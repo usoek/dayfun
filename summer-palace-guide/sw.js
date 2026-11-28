@@ -1,13 +1,15 @@
 /* 颐和园导览 · Service Worker（由 tools/build-sw.mjs 生成，请不要直接改 sw.js） */
-const VERSION = "e255bc5cd9";
-const PRECACHE = "spg-pre-" + VERSION;
-const TILES = "spg-tiles";
+const VERSION = "8b2c320837";
+const ID = "summer-palace"; // 缓存名带上应用 id：同一站点下的几个导览应用不会互相清缓存
+const PRECACHE = ID + "-pre-" + VERSION;
+const TILES = ID + "-tiles";
 const MAX_TILES = 400;
 const FILES = [
   "./",
   "css/app.css",
   "data/map.json",
   "data/routes.json",
+  "data/site.json",
   "data/spots.json",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
@@ -83,7 +85,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
-        if (key.startsWith("spg-pre-") && key !== PRECACHE) await caches.delete(key);
+        if (key.startsWith(ID + "-pre-") && key !== PRECACHE) await caches.delete(key);
       }
       await self.clients.claim();
     })(),

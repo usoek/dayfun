@@ -138,7 +138,7 @@ export function pickAutoSpot(loc, spots, { current = null, routeStops = null } =
 export function nearestGate(pt, spots) {
   let best = null;
   for (const s of spots) {
-    if (s.zone !== "gate") continue;
+    if (s.zone !== "gate" || s.exitOnly) continue; // 只出不进的门（如故宫神武门）不算“入口”
     const d = distanceToSpot(pt, s);
     if (!best || d < best.dist) best = { id: s.id, dist: d };
   }

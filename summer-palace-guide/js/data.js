@@ -1,5 +1,6 @@
 // 载入景点、线路和地图数据（都是随应用一起离线缓存的静态文件）。
 export const D = {
+  site: null,
   zones: {},
   spots: [],
   byId: new Map(),
@@ -16,7 +17,8 @@ async function json(url) {
 }
 
 export async function loadData() {
-  const [spots, routes, map] = await Promise.all([json("data/spots.json"), json("data/routes.json"), json("data/map.json")]);
+  const [site, spots, routes, map] = await Promise.all([json("data/site.json"), json("data/spots.json"), json("data/routes.json"), json("data/map.json")]);
+  D.site = site;
   D.zones = spots.zones;
   D.spots = spots.spots;
   D.byId = new Map(D.spots.map((s) => [s.id, s]));

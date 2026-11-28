@@ -17,16 +17,10 @@ const COLORS = {
   },
 };
 
-const AREA_LABELS = [
-  { t: "昆明湖", at: [39.9868, 116.2668], cls: "lake", minZ: 14, maxZ: 17 },
-  { t: "万寿山", at: [39.9992, 116.2632], cls: "hill", minZ: 14, maxZ: 17 },
-  { t: "后湖", at: [40.0004, 116.2640], cls: "lake small", minZ: 15.5, maxZ: 18 },
-  { t: "西堤", at: [39.9948, 116.2602], cls: "lake small", minZ: 15.5, maxZ: 18 },
-  { t: "东堤", at: [39.9935, 116.2745], cls: "lake small", minZ: 15.5, maxZ: 18 },
-];
 
 export class GuideMap {
-  constructor(el, { onSelect, onMapClick } = {}) {
+  constructor(el, { site, onSelect, onMapClick } = {}) {
+    this.site = site;
     this.el = el;
     this.onSelect = onSelect || (() => {});
     this.onMapClick = onMapClick || (() => {});
@@ -65,7 +59,8 @@ export class GuideMap {
 
   _zoomClass() {
     const z = this.map.getZoom();
-    this.el.dataset.zl = z < 15.6 ? "0" : z < 16.6 ? "1" : "2";
+    const [z1, z2] = this.site.labelZooms;
+    this.el.dataset.zl = z < z1 ? "0" : z < z2 ? "1" : "2";
     for (const a of this.areaLabels) {
       const el = a.marker.getElement();
       if (el) el.style.display = z >= a.minZ && z <= a.maxZ ? "" : "none";
@@ -77,7 +72,7 @@ export class GuideMap {
   }
 
   fitPark(animate = false) {
-    const b = this.parkBounds || [[39.9792, 116.2548], [40.0011, 116.2771]];
+    const b = this.parkBounds || this.site.bounds;
     this.map.fitBounds(b, {
       paddingTopLeft: [10, this.insets.top + 6],
       paddingBottomRight: [76, this.insets.bottom + 6],
@@ -109,9 +104,13 @@ export class GuideMap {
     for (const b of mapData.bridges) line(b.l, { color: c.bridgeEdge, weight: b.n ? 8 : 6, opacity: 1, lineCap: "butt" });
     for (const b of mapData.bridges) line(b.l, { color: c.bridge, weight: b.n ? 5.5 : 4, opacity: 1, lineCap: "butt" });
     for (const b of mapData.buildings) poly([b.r], { color: c.buildingEdge, weight: 0.8, fillColor: c.building, fillOpacity: 1 });
-    // 园外淡化：一个“带洞”的大多边形，洞就是园区
+    // 园外淡化：一个“带洞”的大多边形，洞就是园区（外框比园区大一圈）
+    const lats = mapData.boundary.map((p) => p[0]);
+    const lons = mapData.boundary.map((p) => p[1]);
+    const north = Math.max(...lats) + 0.03, south = Math.min(...lats) - 0.03;
+    const east = Math.max(...lons) + 0.03, west = Math.min(...lons) - 0.03;
     poly(
-      [[[40.02, 116.23], [40.02, 116.3], [39.96, 116.3], [39.96, 116.23]], mapData.boundary],
+      [[[north, west], [north, east], [south, east], [south, west]], mapData.boundary],
       { stroke: false, fillColor: c.mask, fillOpacity: 0.6 },
     );
     L.polyline([...mapData.boundary, mapData.boundary[0]], {
@@ -161,7 +160,7 @@ export class GuideMap {
       this.markers.set(s.id, m);
     }
     for (const a of this.areaLabels) a.marker.remove();
-    this.areaLabels = AREA_LABELS.map((a) => ({
+    this.areaLabels = this.site.areaLabels.map((a) => ({
       ...a,
       marker: L.marker(a.at, {
         pane: "labelP", interactive: false, keyboard: false,
@@ -188,7 +187,7 @@ export class GuideMap {
   }
 
   /** 把一个点移到“顶栏和底部卡片之间”的可视区中央 */
-  focus(latlng, zoom = 17, animate = true) {
+  focus(latlng, zoom = this.site.focusZoom, animate = true) {
     const z = Math.max(this.map.getZoom(), zoom);
     const shift = (this.insets.bottom - this.insets.top) / 2;
     const p = this.map.project(latlng, z).add([0, shift]);
@@ -237,7 +236,7 @@ export class GuideMap {
     this.map.fitBounds(this.routeBounds, {
       paddingTopLeft: [24, this.insets.top + 16],
       paddingBottomRight: [80, this.insets.bottom + 16],
-      maxZoom: 17,
+      maxZoom: this.site.maxRouteZoom,
     });
   }
 

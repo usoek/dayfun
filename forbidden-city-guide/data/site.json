@@ -1,0 +1,24 @@
+{
+  "id": "forbidden-city",
+  "name": "故宫",
+  "title": "故宫导览",
+  "words": { "enter": "入院", "inside": "院内", "outside": "院外" },
+  "noticeItems": "开放时间、预约与票价、闭馆日、各宫殿和展馆的开放情况",
+  "tabLabel": "出口",
+  "routesIntro": "故宫只有一个入口：午门，全程自南向北单向参观，所以线路按出口和主题来分。选一个你打算离开的出口，看看怎么逛。线路按官方公布的开放区域和 OpenStreetMap 的院内步行道整理，时间主要是走路和看的时间，不含排队，仅供参考。",
+  "entrances": [
+    { "name": "神武门出", "spot": "shenwu-men" },
+    { "name": "东华门出", "spot": "donghua-men" }
+  ],
+  "areaLabels": [
+    { "t": "外朝", "at": [39.9147, 116.3909], "cls": "court", "minZ": 15.5, "maxZ": 17.6 },
+    { "t": "内廷", "at": [39.91855, 116.39065], "cls": "court", "minZ": 15.5, "maxZ": 17.6 },
+    { "t": "西路", "at": [39.9166, 116.388], "cls": "court small", "minZ": 16, "maxZ": 17.8 },
+    { "t": "东路", "at": [39.9157, 116.3938], "cls": "court small", "minZ": 16, "maxZ": 17.8 },
+    { "t": "筒子河", "at": [39.92165, 116.3905], "cls": "lake small", "minZ": 16, "maxZ": 18 }
+  ],
+  "bounds": [[39.9108, 116.385], [39.922, 116.3962]],
+  "labelZooms": [16.8, 17.7],
+  "focusZoom": 18,
+  "maxRouteZoom": 17.5
+}

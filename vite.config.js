@@ -11,18 +11,20 @@ import { createHash } from "node:crypto";
 
 // 同一站点下的其他应用，按原样发布到 dist/<名字>/。它们有自己的 Service Worker 和离线清单，
 // 不进入这里的离线清单（见 offlineBundle 里的 isOwnApp）。只列出发布需要的文件，工具和测试不发布。
+const GUIDE_FILES = [
+  "index.html",
+  "manifest.webmanifest",
+  "sw.js",
+  "css",
+  "js",
+  "data",
+  "img",
+  "icons",
+  "vendor",
+];
 const SUB_APPS = {
-  "summer-palace-guide": [
-    "index.html",
-    "manifest.webmanifest",
-    "sw.js",
-    "css",
-    "js",
-    "data",
-    "img",
-    "icons",
-    "vendor",
-  ],
+  "summer-palace-guide": GUIDE_FILES,
+  "forbidden-city-guide": GUIDE_FILES,
 };
 
 function subApps() {
@@ -54,9 +56,11 @@ function offlineBundle() {
             ? walk(resolve(directory, entry.name))
             : [resolve(directory, entry.name)],
         );
-      // senselab（见 public/senselab）和颐和园导览（见 SUB_APPS）是单独的应用，不进入这里的离线清单和版本号
-      const isOwnApp = (file) =>
-        /\/(senselab|summer-palace-guide)\//.test(file.replaceAll("\\", "/"));
+      // senselab（见 public/senselab）和导览应用（见 SUB_APPS）是单独的应用，不进入这里的离线清单和版本号
+      const ownApps = new RegExp(
+        `/(senselab|${Object.keys(SUB_APPS).join("|")})/`,
+      );
+      const isOwnApp = (file) => ownApps.test(file.replaceAll("\\", "/"));
       const files = walk(root).filter(
         (file) =>
           !/(sw\.js|\.nojekyll|index\.html)$/.test(file) && !isOwnApp(file),

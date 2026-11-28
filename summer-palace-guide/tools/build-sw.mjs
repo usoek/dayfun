@@ -37,7 +37,8 @@ export async function buildSw({ write = true } = {}) {
   const version = hash.digest("hex").slice(0, 10);
   const tpl = await readFile(join(ROOT, "tools", "sw.template.js"), "utf8");
   const list = ["./", ...files];
-  const sw = tpl.replace("__VERSION__", version).replace("__FILES__", JSON.stringify(list, null, 2));
+  const site = JSON.parse(await readFile(join(ROOT, "data", "site.json"), "utf8"));
+  const sw = tpl.replace("__ID__", site.id).replace("__VERSION__", version).replace("__FILES__", JSON.stringify(list, null, 2));
   if (write) await writeFile(join(ROOT, "sw.js"), sw);
   return { version, list, sw };
 }

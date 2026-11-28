@@ -1,7 +1,8 @@
 /* 颐和园导览 · Service Worker（由 tools/build-sw.mjs 生成，请不要直接改 sw.js） */
 const VERSION = "__VERSION__";
-const PRECACHE = "spg-pre-" + VERSION;
-const TILES = "spg-tiles";
+const ID = "__ID__"; // 缓存名带上应用 id：同一站点下的几个导览应用不会互相清缓存
+const PRECACHE = ID + "-pre-" + VERSION;
+const TILES = ID + "-tiles";
 const MAX_TILES = 400;
 const FILES = __FILES__;
 
@@ -15,7 +16,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) {
-        if (key.startsWith("spg-pre-") && key !== PRECACHE) await caches.delete(key);
+        if (key.startsWith(ID + "-pre-") && key !== PRECACHE) await caches.delete(key);
       }
       await self.clients.claim();
     })(),

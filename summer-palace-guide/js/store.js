@@ -1,6 +1,7 @@
 // 设置（保存在 localStorage）和一个很小的事件总线。
 
-const KEY = "spg:v1";
+// 每个导览应用用自己的键，避免同一站点下的几个应用互相覆盖设置
+const KEY = `${document.documentElement.dataset.site || "guide"}:v1`;
 const DEFAULTS = {
   autoSpeak: true, // 走到景点时自动开始讲解
   rate: 1, // 语速

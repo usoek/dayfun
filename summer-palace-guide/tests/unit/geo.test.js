@@ -93,6 +93,14 @@ test("pickAutoSpot：线路里的景点优先", () => {
   assert.equal(routed.id, plain.id);
 });
 
+test("nearestGate：跳过只出不进的门", () => {
+  const gates = [
+    { id: "in", zone: "gate", at: [[40, 116]] },
+    { id: "out", zone: "gate", exitOnly: true, at: [[40.0001, 116]] },
+  ];
+  assert.equal(nearestGate([40.0002, 116], gates).id, "in");
+});
+
 test("nearestGate：北边的点离北宫门最近", () => {
   assert.equal(nearestGate([40.003, 116.268], spots).id, "bei-gong-men");
   assert.equal(nearestGate([39.99, 116.2757], spots).id, "xinjian-gong-men");

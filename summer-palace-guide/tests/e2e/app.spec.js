@@ -266,7 +266,20 @@ test("设置：地图切换到在线街道图并记住；刷新后保持", async
   await page.reload();
   await page.waitForSelector("body.ready");
   await expect(page.locator("#map.tiles-on")).toHaveCount(1);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("spg:v1")).basemap)).toBe("tiles");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("summer-palace:v1")).basemap)).toBe("tiles");
+});
+
+test("全屏：manifest 请求全屏；浏览器标签页里仅在支持全屏接口时显示按钮", async ({ page, request }) => {
+  const m = await (await request.get("/manifest.webmanifest")).json();
+  expect(m.display).toBe("fullscreen");
+  expect(m.display_override).toEqual(["fullscreen", "standalone"]);
+  await open(page);
+  const supported = await page.evaluate(() => !!document.fullscreenEnabled);
+  await page.locator('[data-act="open-settings"]').click();
+  await expect(page.locator('.sheet [data-act="fullscreen"]')).toHaveCount(supported ? 1 : 0);
+  // iOS 的透明状态栏需要安全区遮罩，样式要存在
+  expect(await page.evaluate(() => !!document.querySelector(".status-scrim"))).toBe(true);
+  expect(await page.locator('meta[name="apple-mobile-web-app-status-bar-style"]').getAttribute("content")).toBe("black-translucent");
 });
 
 test.describe("暗色", () => {
@@ -293,7 +306,7 @@ test("离线：安装后断网刷新，仍能打开地图、景点和照片", as
     .poll(async () =>
       page.evaluate(async () => {
         const keys = await caches.keys();
-        const pre = keys.find((k) => k.startsWith("spg-pre-"));
+        const pre = keys.find((k) => k.startsWith("summer-palace-pre-"));
         return pre ? (await (await caches.open(pre)).keys()).length : 0;
       }),
     )

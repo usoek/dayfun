@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b83a2f"/>
+      <stop offset="1" stop-color="#8c2219"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- 午门：白色台基、红墙门洞、两层金色屋顶 -->
+  <rect x="84" y="396" width="344" height="36" rx="6" fill="#f4ecd8"/>
+  <rect x="116" y="312" width="280" height="84" fill="#7a1d16"/>
+  <g fill="#2a0f0c">
+    <path d="M168 396v-46a22 22 0 0 1 44 0v46z"/>
+    <path d="M234 396v-54a22 22 0 0 1 44 0v54z"/>
+    <path d="M300 396v-46a22 22 0 0 1 44 0v46z"/>
+  </g>
+  <path d="M88 312l36-52h264l36 52z" fill="#f2c14e"/>
+  <path d="M88 312h336" stroke="#c98f1f" stroke-width="8" stroke-linecap="round"/>
+  <rect x="164" y="214" width="184" height="46" fill="#a02a21"/>
+  <g fill="#f4ecd8">
+    <rect x="186" y="226" width="16" height="34"/>
+    <rect x="248" y="226" width="16" height="34"/>
+    <rect x="310" y="226" width="16" height="34"/>
+  </g>
+  <path d="M132 214l44-62h160l44 62z" fill="#f2c14e"/>
+  <path d="M132 214h248" stroke="#c98f1f" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="256" cy="136" r="12" fill="#f2c14e"/>
+  <rect x="251" y="140" width="10" height="16" fill="#f2c14e"/>
+</svg>

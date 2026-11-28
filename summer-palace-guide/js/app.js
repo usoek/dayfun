@@ -32,8 +32,7 @@ const narrator = new Narrator();
 let gmap;
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 
-const ENTRANCES = ["东宫门", "北宫门", "新建宫门", "南如意门"];
-const ENTRANCE_SPOT = { 东宫门: "dong-gong-men", 北宫门: "bei-gong-men", 新建宫门: "xinjian-gong-men", 南如意门: "nan-ruyi-men" };
+const words = () => D.site.words;
 
 // ───────────── 小工具 ─────────────
 let toastTimer = 0;
@@ -106,7 +105,7 @@ function selectSpot(id, { auto = false, focus = true, speakNow = false } = {}) {
   const changed = S.spotId !== id;
   S.spotId = id;
   gmap.setSelected(id);
-  if (focus && changed) gmap.focus(s.at[0], 17, !S.firstFix);
+  if (focus && changed) gmap.focus(s.at[0], D.site.focusZoom, !S.firstFix);
   const r = route();
   if (r) {
     const i = r.stops.indexOf(id);
@@ -197,16 +196,16 @@ function onLoc(loc) {
   const first = S.firstFix;
   S.firstFix = false;
   if (S.mode === "auto") {
-    // 门在园区边线附近，所以不要求“在园内”才识别景点
+    // 门在边界线附近，所以不要求“在园区内”才识别景点
     const pick = (loc.acc ?? 0) <= 120 ? pickAutoSpot(loc, D.spots, { current: S.autoSpot, routeStops: routeStops() }) : null;
     if (pick) {
       const changed = pick.id !== S.autoSpot;
       S.autoSpot = pick.id;
       selectSpot(pick.id, { auto: true, focus: changed, speakNow: true });
-      if (first) gmap.focus(p, 17, false);
+      if (first) gmap.focus(p, D.site.focusZoom, false);
     } else if (S.inPark) {
       S.autoSpot = null;
-      if (first) gmap.focus(p, 17, false);
+      if (first) gmap.focus(p, D.site.focusZoom, false);
     } else {
       S.autoSpot = null;
       const g = nearestGate(p, D.spots);
@@ -286,7 +285,7 @@ function renderStatus() {
   let tone = "";
   const r = route();
   if (S.sim) {
-    text = `模拟位置中 · ${S.inPark ? "在园内" : "在园外"}`;
+    text = `模拟位置中 · ${S.inPark ? words().inside : words().outside}`;
     tone = "sim";
   } else if (S.mode === "manual") {
     text = r ? `线路：${r.name}（${S.routeIdx + 1}/${r.stops.length}）` : "手动浏览 · 点地图上的景点听讲解";
@@ -304,7 +303,7 @@ function renderStatus() {
     tone = "ok";
   } else if (!S.inPark) {
     const g = nearestGate(userPt(), D.spots);
-    text = g ? `你还没进园 · 最近的入口是${spot(g.id).name}，约${formatDistance(g.dist)}` : "你还没进园";
+    text = g ? `你还没${words().enter} · 最近的入口是${spot(g.id).name}，约${formatDistance(g.dist)}` : `你还没${words().enter}`;
     tone = "info";
   } else if ((S.loc.acc ?? 0) > 120) {
     text = `定位不太准（误差约 ${Math.round(S.loc.acc)} 米），先看看地图吧`;
@@ -351,7 +350,7 @@ function renderCard() {
   }
   if (!s) {
     html += `<div class="card-welcome">
-      <div class="welcome-text"><b>欢迎来颐和园</b><span>开启自动定位，走到哪儿讲到哪儿；也可以直接点地图上的景点。</span></div>
+      <div class="welcome-text"><b>欢迎来${esc(D.site.name)}</b><span>开启自动定位，走到哪儿讲到哪儿；也可以直接点地图上的景点。</span></div>
       <div class="welcome-actions">
         <button class="btn primary" data-act="auto-on">${ICONS.locate}<span>开启自动导览</span></button>
         <button class="btn" data-act="open-routes">${ICONS.route}<span>看推荐线路</span></button>
@@ -503,19 +502,20 @@ function openSpots() {
 
 // ───────────── 弹层：线路 ─────────────
 function openRoutes() {
+  const names = D.site.entrances.map((e) => e.name);
   let entrance = route()?.entrance || null;
   if (!entrance && userPt() && S.inPark === false) {
     const g = nearestGate(userPt(), D.spots);
     const name = g && spot(g.id).name;
-    if (ENTRANCES.includes(name)) entrance = name;
+    if (names.includes(name)) entrance = name;
   }
-  entrance = entrance || ENTRANCES[0];
+  entrance = entrance || names[0];
   const sh = openSheet({ title: "推荐线路", className: "routes-sheet", content: "" });
   const draw = () => {
     const list = D.routes.filter((r) => r.entrance === entrance);
     sh.body.innerHTML = `<div class="sheet-pad">
-      <p class="muted small lead">选一个你进园的入口，看看从这里出发怎么逛。线路按公开的景区推荐和实际步行路网整理，时间仅供参考。</p>
-      <div class="seg" role="tablist" aria-label="入口">${ENTRANCES.map((e) => `<button role="tab" class="seg-b ${e === entrance ? "on" : ""}" aria-selected="${e === entrance}" data-ent="${e}">${e}</button>`).join("")}</div>
+      <p class="muted small lead">${esc(D.site.routesIntro || `选一个你${words().enter}的入口，看看从这里出发怎么逛。线路按公开的景区推荐和实际步行路网整理，时间仅供参考。`)}</p>
+      <div class="seg" role="tablist" aria-label="${esc(D.site.tabLabel || "入口")}">${names.map((e) => `<button role="tab" class="seg-b ${e === entrance ? "on" : ""}" aria-selected="${e === entrance}" data-ent="${e}">${e}</button>`).join("")}</div>
       <ul class="route-list">${list
         .map((r) => {
           const stopsText = r.stops.map((id) => spot(id).name).join(" → ");
@@ -563,6 +563,9 @@ function openSettings() {
     const voices = narrator.voices;
     const credits = D.spots.filter((s) => s.credit);
     const swState = navigator.serviceWorker?.controller ? "已就绪，没有网络也能用" : "尚未启用（刷新一次后启用）";
+    // 浏览器标签页里可以用全屏接口；已安装的应用由 manifest 决定（fullscreen）；iPhone Safari 没有这个接口
+    const installed = matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
+    const canFullscreen = !!document.fullscreenEnabled && !installed;
     sh.body.innerHTML = `<div class="sheet-pad settings">
       <section>
         <h3>讲解</h3>
@@ -588,16 +591,20 @@ function openSettings() {
           <button class="seg-b ${settings.coord === "gcj02" ? "on" : ""}" data-coord="gcj02" aria-pressed="${settings.coord === "gcj02"}">国内偏移坐标</button></div></div>
         <p class="muted small">如果你的蓝点总和实际位置差几百米，可以试试换成另一个。</p>
         ${S.sim ? `<button class="btn" data-act="sim-exit">退出模拟位置</button>` : `<button class="btn" data-act="sim-start">${ICONS.pin}<span>在地图上模拟我的位置</span></button>`}
-        <p class="muted small">没到颐和园也想试试？点一下地图，就当作你在那里。</p>
+        <p class="muted small">没到${esc(D.site.name)}也想试试？点一下地图，就当作你在那里。</p>
       </section>
+      ${canFullscreen ? `<section>
+        <h3>显示</h3>
+        <button class="btn" data-act="fullscreen">${document.fullscreenElement ? "退出全屏" : "进入全屏（隐藏浏览器栏）"}</button>
+      </section>` : ""}
       <section>
         <h3>安装与离线</h3>
         <p class="muted small">离线缓存：${esc(swState)}。</p>
-        ${deferredInstall ? `<button class="btn" data-act="install">安装到手机</button>` : '<p class="muted small">iPhone：用 Safari 点“分享”→“添加到主屏幕”。安卓 Chrome：菜单里选“安装应用”。</p>'}
+        ${deferredInstall ? `<button class="btn" data-act="install">安装到手机</button>` : '<p class="muted small">iPhone：用 Safari 点“分享”→“添加到主屏幕”，之后从主屏幕打开就是全屏，状态栏透明。安卓 Chrome：菜单里选“安装应用”，从桌面图标打开会隐藏状态栏和导航栏（已装过的需要卸载重装一次才会更新）。</p>'}
       </section>
       <section>
         <h3>说明与来源</h3>
-        <p class="small">开放时间、票价、临时闭馆、船票，都以<b>颐和园官方公告</b>为准。本应用的讲解词和线路是整理改写的参考，不是官方内容。</p>
+        <p class="small">${esc(D.site.noticeItems)}，都以<b>${esc(D.site.name)}官方公告</b>为准。本应用的讲解词和线路是整理改写的参考，不是官方内容。</p>
         <p class="small">地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>（ODbL）。</p>
         <details class="credits"><summary>照片来源（共 ${credits.length} 张，来自维基共享资源）</summary>
           <ul>${credits.map((s) => `<li>${esc(s.name)}：${esc(s.credit.artist || "佚名")}，${esc(s.credit.license)}，<a href="${esc(s.credit.page)}" target="_blank" rel="noopener">原图页面</a></li>`).join("")}</ul>
@@ -635,6 +642,10 @@ function openSettings() {
     } else if (act === "sim-exit") {
       sh.close();
       stopSim();
+    } else if (act === "fullscreen") {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => toast("这个浏览器不允许进入全屏"));
+      setTimeout(draw, 350);
     } else if (act === "install" && deferredInstall) {
       deferredInstall.prompt();
       deferredInstall = null;
@@ -701,7 +712,7 @@ function bind() {
       case "locate-spot": {
         S.detail?.close();
         const s = spot(S.spotId);
-        if (s) gmap.focus(s.at[0], 17.5, true);
+        if (s) gmap.focus(s.at[0], D.site.focusZoom + 0.5, true);
         return;
       }
       case "sim-exit": return stopSim();
@@ -709,7 +720,7 @@ function bind() {
       case "zoom-out": return gmap.zoomBy(-0.5);
       case "fit-park": return gmap.fitPark(true);
       case "locate-me": {
-        if (S.loc) gmap.focus([S.loc.lat, S.loc.lon], 17, true);
+        if (S.loc) gmap.focus([S.loc.lat, S.loc.lon], D.site.focusZoom, true);
         else if (S.mode === "manual") setMode("auto");
         else toast("还没有拿到位置");
         return;
@@ -764,6 +775,7 @@ async function boot() {
     return;
   }
   gmap = new GuideMap($("#map"), {
+    site: D.site,
     onSelect: (id) => selectSpot(id),
     onMapClick: (ll) => {
       if (document.body.classList.contains("sim-picking")) simulateAt(ll);

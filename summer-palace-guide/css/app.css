@@ -56,6 +56,14 @@ a { color: var(--accent); }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
+/* iOS 主屏幕应用用“透明状态栏”（black-translucent）：页面画到状态栏下面，状态栏文字是白色。
+   在状态栏区域垫一层深色渐变，浅色地图上的时间和电量才看得清。安卓全屏时安全区为 0，这层不占高度。 */
+.status-scrim {
+  display: none; position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: calc(var(--safe-t) * 1.5);
+  pointer-events: none; background: linear-gradient(rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0));
+}
+@media (display-mode: standalone), (display-mode: fullscreen) { .status-scrim { display: block; } }
+
 #map { position: absolute; inset: 0; z-index: 0; outline: none; }
 .leaflet-container { font: inherit; background: var(--bg); touch-action: none; }
 .sim-picking #map { cursor: crosshair; }
