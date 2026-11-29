@@ -1,5 +1,5 @@
 /* 故宫导览 · Service Worker（由 tools/build-sw.mjs 生成，请不要直接改 sw.js） */
-const VERSION = "732899f300";
+const VERSION = "1ab58bffbe";
 const ID = "forbidden-city"; // 缓存名带上应用 id：同一站点下的几个导览应用不会互相清缓存
 const PRECACHE = ID + "-pre-" + VERSION;
 const TILES = ID + "-tiles";
