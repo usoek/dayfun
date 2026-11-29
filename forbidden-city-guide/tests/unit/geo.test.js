@@ -69,6 +69,23 @@ test("pickAutoSpot：到达半径内才算；离开所有景点返回 null", () 
   assert.equal(pickAutoSpot(far, spots), null);
 });
 
+test("西六宫、东六宫：十二座宫各是一个景点，没有合并的“西六宫/东六宫”；站在哪座宫就定位到哪座", () => {
+  const west = ["taiji-dian", "changchun-gong", "xianfu-gong", "yongshou-gong", "yikun-gong", "chuxiu-gong"];
+  const east = ["jingren-gong", "chengqian-gong", "zhongcui-gong", "jingyang-gong", "yonghe-gong", "yanxi-gong"];
+  assert.ok(!spots.some((s) => /^(西六宫|东六宫)/.test(s.name)), "不要再出现合并介绍");
+  for (const [zone, ids] of [["west", west], ["east", east]]) {
+    for (const id of ids) {
+      const s = byId[id];
+      assert.ok(s, `缺少 ${id}`);
+      assert.equal(s.zone, zone);
+      assert.ok(s.narration.length >= 150, `${s.name} 的讲解太简略`);
+      assert.ok(s.facts.length >= 2 && s.tip, `${s.name} 缺少要点或提示`);
+      // 相邻两宫只隔五十多米，半径必须收得住，否则定位会在邻宫之间乱跳
+      assert.equal(pickAutoSpot({ lat: s.at[0][0], lon: s.at[0][1], acc: 10 }, spots)?.id, id);
+    }
+  }
+});
+
 test("pickAutoSpot：粘性——在两个景点之间不来回跳", () => {
   const a = byId["qianqing-gong"];
   const b = byId["jiaotai-dian"];
