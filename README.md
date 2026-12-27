@@ -2,7 +2,7 @@
 
 一组优先使用本地数据的日用小工具。前端为原生 HTML、CSS 和 JavaScript ES Modules 构成的单页应用（SPA）；3D 场景使用本地打包的 Three.js，Vite 负责开发预览与构建。界面采用紧凑的 App 布局。
 
-在线体验：<https://keosu.github.io/dayfun/>
+在线体验：<https://usoek.github.io/dayfun/>
 
 ## 启动
 
@@ -189,6 +189,6 @@ npm test
 
 测试包含手机 / 桌面布局、单页切换不刷新且保留各视图状态、三种随机动画与转盘结果对应、完整 3D 动画过程、场景拖动、类别下拉与选项编辑、内联结果、一屏不滚动、只填名称的快速添加、日程规则与系统通知调度、照片录入、收藏评分、点菜份数、备份、跨设备同步、删除冲突、接口校验和离线访问。
 
-构建使用相对路径（Vite `base: "./"`），`dist/` 可以部署到任意 HTTPS 静态站点的根路径或子目录，无需改配置。推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动构建并发布到 GitHub Pages（仓库设置中 Pages 的来源选择 GitHub Actions）。若启用远程同步，单独部署同步服务并配置 HTTPS 与来源白名单（例如 `https://keosu.github.io`）。
+构建使用相对路径（Vite `base: "./"`），`dist/` 可以部署到任意 HTTPS 静态站点的根路径或子目录，无需改配置。推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动构建并发布到 GitHub Pages（仓库设置中 Pages 的来源选择 GitHub Actions）。若启用远程同步，单独部署同步服务并配置 HTTPS 与来源白名单（例如 `https://usoek.github.io`）。
 
 公共菜谱图片来自 Wikimedia Commons，24 张图片的原作者、原始来源和许可记录在 `public/images/credits.json`，应用内也可查看。图片经过缩放与 JPEG 压缩，保留原有图片许可。应用图标与装饰图形由 SVG / CSS 构建，Three.js 的 MIT 许可保留于 `public/licenses/three.txt`。素材已随项目保存，运行与离线访问无需连接图片站点。

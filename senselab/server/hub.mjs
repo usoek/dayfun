@@ -69,7 +69,7 @@ export function sanitizeGameMessage(raw) {
 
 // 放行的外部页面：dayfun 站点上的体感手柄（GitHub Pages 是 HTTPS，只能连 wss://）。
 // 只放行所有者自己的 Pages 域名；别人的 github.io 不在列表里。
-export const PAGES_ORIGINS = ["https://keosu.github.io"];
+export const PAGES_ORIGINS = ["https://usoek.github.io"];
 
 /** 来源检查：浏览器发起的连接，Origin 必须是访问的主机本身，或在白名单里。防止别的网页偷偷连上来。 */
 export function originAllowed(origin, host, allowed = PAGES_ORIGINS) {

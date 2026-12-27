@@ -116,7 +116,7 @@ console.log("\n  手机（HTTPS，传感器必须用这个）：");
 for (const a of addresses)
   console.log(`    https://${a.address}:${httpsPort}/${q}   (${a.name})`);
 console.log("\n  GitHub Pages（手柄地址填下面的 IP:端口）：");
-console.log("    https://keosu.github.io/dayfun/senselab/");
+console.log("    https://usoek.github.io/dayfun/senselab/");
 console.log("\n  电脑和游戏（HTTP）：");
 console.log(`    监视器  http://localhost:${httpPort}/pc.html${q}`);
 console.log(

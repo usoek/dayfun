@@ -4,7 +4,7 @@
 
 它是趣日常（dayfun）站点的一部分：
 
-- 页面：<https://keosu.github.io/dayfun/senselab/>（传感器、动作识别、系统能力都能直接用；手柄需要电脑上的局域网服务，见下文）
+- 页面：<https://usoek.github.io/dayfun/senselab/>（传感器、动作识别、系统能力都能直接用；手柄需要电脑上的局域网服务，见下文）
 - 前端源码：[`public/senselab/`](../public/senselab/)，随 dayfun 一起构建和部署
 - 局域网服务、测试和示例：本目录（不发布到 GitHub Pages）
 
@@ -26,7 +26,7 @@
 
 ### 1. 只看传感器和动作（不需要电脑）
 
-用手机打开 <https://keosu.github.io/dayfun/senselab/> 即可。GitHub Pages 有 HTTPS，传感器和定位接口可用。
+用手机打开 <https://usoek.github.io/dayfun/senselab/> 即可。GitHub Pages 有 HTTPS，传感器和定位接口可用。
 
 ### 2. 当手柄（需要电脑运行局域网服务）
 
@@ -55,7 +55,7 @@ npm start                  # 可选：npm start -- --pin 1234
 
 - **发布**：`public/senselab/` 会被 Vite 原样复制到 `dist/senselab/`，随 dayfun 的 GitHub Actions 部署。
 - **Service Worker**：dayfun 的 `public/sw.js` 管着整个 `/dayfun/` 范围，所以它在 fetch 里放行了 `/senselab/`；离线清单也排除了 senselab 的文件。senselab 自己**没有** Service Worker，因此没有离线能力。
-- **手柄连接来源**：中继只放行 `https://keosu.github.io`（`server/hub.mjs` 里的 `PAGES_ORIGINS`）。别人的 `*.github.io` 连不上。想加别的来源，启动时用 `--allow-origin https://example.com`。
+- **手柄连接来源**：中继只放行 `https://usoek.github.io`（`server/hub.mjs` 里的 `PAGES_ORIGINS`）。别人的 `*.github.io` 连不上。想加别的来源，启动时用 `--allow-origin https://example.com`。
 - **通知**：系统能力里的通知走 `navigator.serviceWorker` 的注册，在 GitHub Pages 上拿到的是 dayfun 的注册，所以点通知会打开趣日常首页，而不是体感实验室。
 - **地址**：手柄只在带端口的页面（即本地服务）上自动填写服务器地址；GitHub Pages 没有端口，需要手填。
 

@@ -140,7 +140,7 @@ test("GitHub Pages 上的手柄可以连上局域网中继", async () => {
     const game = client(s.port, "role=game");
     await game.opened;
     const pad = client(s.port, "role=pad", {
-      Origin: "https://keosu.github.io",
+      Origin: "https://usoek.github.io",
     });
     await pad.opened;
     pad.ws.send(JSON.stringify({ t: "btn", id: "X", down: true }));
@@ -211,11 +211,11 @@ test("校验函数", () => {
   assert.equal(originAllowed("http://y:1", "x:1"), false);
   assert.equal(originAllowed("garbage", "x:1"), false);
   // GitHub Pages 上的 dayfun 页面：只放行所有者的域名
-  assert.equal(originAllowed("https://keosu.github.io", "10.0.0.2:8443"), true);
+  assert.equal(originAllowed("https://usoek.github.io", "10.0.0.2:8443"), true);
   assert.equal(originAllowed("https://evil.github.io", "10.0.0.2:8443"), false);
   assert.equal(
-    originAllowed("https://keosu.github.io", "10.0.0.2:8443", []),
+    originAllowed("https://usoek.github.io", "10.0.0.2:8443", []),
     false,
   );
-  assert.deepEqual(PAGES_ORIGINS, ["https://keosu.github.io"]);
+  assert.deepEqual(PAGES_ORIGINS, ["https://usoek.github.io"]);
 });

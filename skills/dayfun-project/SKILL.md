@@ -1,6 +1,6 @@
 ---
 name: dayfun-project
-description: Project guide and agent status for 趣日常 (DAYFUN), the Vite + vanilla ES modules + Three.js PWA in this repo (keosu/dayfun, deployed to GitHub Pages). Covers architecture, file map, dev/test/release flow, current limits and the latest handoff state. Use when working inside this repository, or when the user mentions 趣日常, dayfun, 随心选, 小厨房, 倒计时, 日程提醒, or deploying this site.
+description: Project guide and agent status for 趣日常 (DAYFUN), the Vite + vanilla ES modules + Three.js PWA in this repo (usoek/dayfun, deployed to GitHub Pages). Covers architecture, file map, dev/test/release flow, current limits and the latest handoff state. Use when working inside this repository, or when the user mentions 趣日常, dayfun, 随心选, 小厨房, 倒计时, 日程提醒, or deploying this site.
 ---
 
 # 趣日常（DAYFUN）项目指南
@@ -11,7 +11,7 @@ description: Project guide and agent status for 趣日常 (DAYFUN), the Vite + v
 - `my-working-style`：协作与验证习惯
 - `pwa-mobile-web`：PWA 与移动网页实战
 
-仓库：`keosu/dayfun`，分支 `main`，推送后由 GitHub Actions 部署到 https://keosu.github.io/dayfun/ 。
+仓库：`usoek/dayfun`，分支 `main`，推送后由 GitHub Actions 部署到 https://usoek.github.io/dayfun/ 。
 
 ## 架构速览
 
@@ -20,7 +20,7 @@ description: Project guide and agent status for 趣日常 (DAYFUN), the Vite + v
 - 数据：IndexedDB（`storage.js`），`records.js` 是前端与同步服务共用的校验；可选同步服务 `server/sync-server.mjs`（需要 token，部署时要 HTTPS 与来源白名单）。
 - 构建：`base: "./"`；`vite.config.js` 生成离线清单、把内容哈希写进 `public/sw.js`、把 three.js 拆成独立分块。
 - 样式层：旧的 `styles.css`、`compact.css`、`app.css` 之后，最后加载 `assets/shell.css`。新样式写进 `shell.css`，覆盖旧规则要用更高特异性。
-- **子应用 senselab（体感实验室）**：前端在 `public/senselab/`，随站点发布到 `/dayfun/senselab/`；局域网手柄服务、测试和 README 在仓库根目录的 `senselab/`（独立 `package.json`，`npm install` 后 `npm start`，不发布）。它没有自己的 Service Worker；`public/sw.js` 对 `/senselab/` 直接放行，`vite.config.js` 的离线清单排除它。手柄服务只放行 `https://keosu.github.io` 的 Origin。
+- **子应用 senselab（体感实验室）**：前端在 `public/senselab/`，随站点发布到 `/dayfun/senselab/`；局域网手柄服务、测试和 README 在仓库根目录的 `senselab/`（独立 `package.json`，`npm install` 后 `npm start`，不发布）。它没有自己的 Service Worker；`public/sw.js` 对 `/senselab/` 直接放行，`vite.config.js` 的离线清单排除它。手柄服务只放行 `https://usoek.github.io` 的 Origin。
 
 - **子应用 颐和园导览、故宫导览**：源码在仓库根目录 `summer-palace-guide/`、`forbidden-city-guide/`，是独立的原生 PWA（各自带 `package.json`、`sw.js`、测试，不参与 Vite 构建），共用同一套引擎（`js/`、`css/`），由 `data/site.json` 配置站点名、入口、标签等；景点内容在 `tools/content.mjs`。`vite.config.js` 里的 `SUB_APPS` 只把它们的发布文件复制到 `dist/<名字>/`，发布到 `/dayfun/<名字>/`；它们不进入 dayfun 的离线清单，`public/sw.js` 的 `OTHER_APPS` 列表对这些路径直接放行（否则导航会被替换成首页）。新增同类子应用时，要同时加进 `SUB_APPS` 和 `OTHER_APPS`，并给它独立的 `site.id`（Service Worker 缓存名按它加前缀，同域下互不清理）。改了子应用的代码后，要在该目录运行 `npm run build` 重新生成 `sw.js`。引擎改动要同步到两个应用。冒烟测试见 `tests/summer-palace.spec.js`、`tests/forbidden-city.spec.js`。PWA 全屏：manifest 用 `display: fullscreen`（安装后的 Android 需重装才生效），iOS 靠 `black-translucent` + `viewport-fit=cover` + 安全区，浏览器标签页里设置里有“全屏”按钮。景点内容的粒度：相邻院落（如故宫的东西六宫）一座一个景点，不要合并；紧挨着的景点要把 `radius` 收到小于间距的一半，否则自动定位会在邻居之间跳（单测会检查）。图片取自维基共享资源，`tools/fetch-images.mjs` 的 `PICKS` 既可填候选序号，也可直接填文件名（会校验许可）；找不到可再利用的照片就不放图，用 emoji 占位。景点的开放状态会变（如延禧宫、武英殿停止开放、太和门施工），要写“以官方公告为准”并标注日期。
 
